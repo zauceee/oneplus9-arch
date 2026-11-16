@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kodeine <kodeine@localhost>
+Date: Thu, 10 Nov 2026 12:00:00 +0000
+Subject: [PATCH] arm64: dts: qcom: lemonadep: use OnePlus 9 touchscreen pins
+ 
+---
+diff --git a/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts b/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
+index ba7c93bb9..b37722bcc 100644
+--- a/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
++++ b/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
+@@ -426,20 +426,17 @@ &display_panel {
+ };
+ 
+ &i2c4 {
+-	touchscreen@4b {
+-		compatible = "syna,s3908";
+-		reg = <0x4b>;
++		touchscreen@48 {
++		compatible = "samsung,s6sy761";
++		reg = <0x48>;
+ 		interrupts-extended = <&tlmm 23 IRQ_TYPE_LEVEL_LOW>;
+ 		reset-gpios = <&tlmm 22 GPIO_ACTIVE_LOW>;
+-
+-		/* downstream vdd_2v8 (l3c at 3.008 V) and the 1.8 V vddi */
+-		vdd-supply = <&pm8350c_l3>;
+-		avdd-supply = <&pm8350c_l8>;
+-
+-		/* GPIO 31 and 197 switch the 2.8 V and 1.8 V rails to the panel IC */
+-		pinctrl-0 = <&tp_rst_active>, <&tp_irq_active>, <&tp_enable_2v8>;
+-		pinctrl-1 = <&tp_rst_suspend>, <&tp_irq_suspend>;
+-		pinctrl-names = "default", "sleep";
++		avdd-supply = <&pm8350c_l13>;
++		vdd-supply = <&pm8350c_l8>;
++		pinctrl-names = "pin_set_high", "pin_set_low";
++		pinctrl-0 = <&tp_irq_active &tp_rst_active>;
++		pinctrl-1 = <&tp_rst_suspend &tp_irq_suspend>;
++		status = "okay";
+ 	};
+ };
+ 
+@@ -1099,13 +1096,12 @@ wcd_reset_n: wcd-reset-n-state {
+ 		output-high;
+ 	};
+ 
+-	tp_enable_2v8: tp-2v8-enable-state {
+-		pins = "gpio31", "gpio197";
+-		function = "gpio";
+-		drive-strength = <8>;
+-		bias-pull-up;
+-		output-high;
+-	};
++			tp_enable_2v8: tp-enable-2v8 {
++				pins = "gpio74";
++				function = "gpio";
++				drive-strength = <2>;
++				bias-disable;
++			};
+ 
+ 	tp_rst_suspend: tp-rst-suspend-state {
+ 		pins = "gpio22";

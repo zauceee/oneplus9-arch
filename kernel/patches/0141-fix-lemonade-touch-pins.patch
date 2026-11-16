@@ -1,0 +1,134 @@
+From 5518a6fd0665366420e8062c98aac4d60d06e802 Mon Sep 17 00:00:00 2001
+From: op9 <op9@localhost>
+Date: Wed, 11 Nov 2026 02:31:44 +0000
+Subject: [PATCH] fix: use OnePlus 9 touchscreen pins
+
+---
+ .../dts/qcom/sm8350-oneplus-lemonadep.dts     | 69 +++++++++++++------
+ 1 file changed, 49 insertions(+), 20 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts b/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
+index b37722bcc..409b162b6 100644
+--- a/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
++++ b/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
+@@ -135,6 +135,17 @@ vreg_cam_wide_dvdd: regulator-cam-wide-dvdd {
+ 		enable-active-high;
+ 		vin-supply = <&vreg_bob>;
+ 	};
++	
++	usb1_host_vbus: regulator-usb1-host-vbus {
++        compatible = "regulator-fixed";
++        regulator-name = "usb1_host_vbus";
++        regulator-min-microvolt = <5000000>;
++        regulator-max-microvolt = <5000000>;
++        gpio = <&tlmm 8 GPIO_ACTIVE_HIGH>;
++        enable-active-high;
++        pinctrl-names = "default";
++        pinctrl-0 = <&otg_boost_default>;
++    };
+ 
+ 	wcd938x: audio-codec {
+ 		compatible = "qcom,wcd9380-codec";
+@@ -420,23 +431,24 @@ fp_display {
+ };
+ 
+ &display_panel {
+-	compatible = "samsung,amb670yf01";
+-	vout-gpios = <&tlmm 25 GPIO_ACTIVE_HIGH>;
++	compatible = "samsung,amb655x";
+ 	status = "okay";
+ };
+ 
+ &i2c4 {
+-		touchscreen@48 {
++	status = "okay";
++	clock-frequency = <100000>;	/* your resume said this, but it was missing from the file */
++	/* keep dmas/dma-names */
++
++	touchscreen@48 {
+ 		compatible = "samsung,s6sy761";
+ 		reg = <0x48>;
+ 		interrupts-extended = <&tlmm 23 IRQ_TYPE_LEVEL_LOW>;
+-		reset-gpios = <&tlmm 22 GPIO_ACTIVE_LOW>;
++		reset-gpios = <&tlmm 22 GPIO_ACTIVE_LOW>;	/* new, used by the driver */
+ 		avdd-supply = <&pm8350c_l13>;
+ 		vdd-supply = <&pm8350c_l8>;
+-		pinctrl-names = "pin_set_high", "pin_set_low";
+-		pinctrl-0 = <&tp_irq_active &tp_rst_active>;
+-		pinctrl-1 = <&tp_rst_suspend &tp_irq_suspend>;
+-		status = "okay";
++		pinctrl-0 = <&tp_rst_active>, <&tp_irq_active>, <&tp_enable_2v8>;
++		pinctrl-names = "default";	/* drop the "sleep" state */
+ 	};
+ };
+ 
+@@ -895,14 +907,14 @@ &vamacro {
+ /* Speaker amplifiers: tertiary MI2S, SD1 out to the amps, SD0 feedback in */
+ /*
+  * OTG VBUS comes from an external boost enabled by GPIO 8, which the
+- * OnePlus charger firmware asks for over pmic_glink.
++ * OnePlus charger firmware asks for over pmic_glink. We now own that GPIO
++ * from usb1_host_vbus, so pmic_glink must not claim it here.
+  */
+ &pmic_glink {
+ 	oplus,fuel-gauge = <&bq27541>;
+-	oplus,otg-boost-gpios = <&tlmm 8 GPIO_ACTIVE_HIGH>;
+ 	oplus,otg-wrx-en-gpios = <&pm8350c_gpios 6 GPIO_ACTIVE_HIGH>;
+ 	oplus,wireless-rx-en-gpios = <&pm8350c_gpios 2 GPIO_ACTIVE_LOW>;
+-	pinctrl-0 = <&otg_boost_default>, <&otg_wrx_en_default>;
++	pinctrl-0 = <&otg_wrx_en_default>;	/* no otg_boost_default here */
+ 	pinctrl-names = "default";
+ };
+ 
+@@ -1096,12 +1108,28 @@ wcd_reset_n: wcd-reset-n-state {
+ 		output-high;
+ 	};
+ 
+-			tp_enable_2v8: tp-enable-2v8 {
+-				pins = "gpio74";
+-				function = "gpio";
+-				drive-strength = <2>;
+-				bias-disable;
+-			};
++	tp_rst_active: tp-rst-active-state {
++		pins = "gpio22";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-disable;
++		output-high; /* Tira o chip do reset */
++	};
++
++	tp_irq_active: tp-irq-active-state {
++		pins = "gpio23";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-pull-up; /* Impede a linha de interrupção de flutuar */
++	};
++
++	tp_enable_2v8: tp-enable-2v8 {
++		pins = "gpio74";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		output-high; /* Liga a energia do touch */
++	};
+ 
+ 	tp_rst_suspend: tp-rst-suspend-state {
+ 		pins = "gpio22";
+@@ -1117,9 +1145,10 @@ tp_rst_suspend: tp-rst-suspend-state {
+  * UCSI are up.
+  */
+ &usb_1_dwc3 {
+-	dr_mode = "otg";
+-	usb-role-switch;
+-	role-switch-default-mode = "peripheral";
++    dr_mode = "otg";
++    usb-role-switch;
++    role-switch-default-mode = "peripheral";
++    vbus-supply = <&usb1_host_vbus>; /* Adiciona esta linha */
+ };
+ 
+ 
+-- 
+2.56.0
+

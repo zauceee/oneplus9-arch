@@ -1,19 +1,24 @@
-# Build output
-/work/
-*.img
+# Kernel build artifacts
+kernel/work/
+kernel/build/
+
+# Backup files
+*.bak
+*.pre-ssc
+*.pre-*
+*.orig
+*.rej
+
+# Compiled objects
 *.ko
 *.o
-__pycache__/
+*.a
+*.mod
+*.mod.c
+.*.cmd
 
-# Never commit firmware, partition dumps or per-device data
-*.mbn
-*.mdt
-*.b[0-9][0-9]
-*.elf
-*.tlv
-*.dtb
-*.dtbo
-*.tgz
-*.tar.gz
-wlan_mac.bin
-*.nmconnection
+# Editor
+.vscode/
+.idea/
+*.swp
+*~

@@ -54,7 +54,7 @@ cp "$HERE/op9.config" "$OUT/.config"
 "${MK[@]}" olddefconfig
 
 # The kernel carries its own device tree, so build that first
-"${MK[@]}" qcom/sm8350-oneplus-lemonadep.dtb
+"${MK[@]}" DTC_FLAGS="-@" qcom/sm8350-oneplus-lemonadep.dtb
 cp "$OUT/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dtb" "$OUT/op9-builtin.dtb"
 "${MK[@]}" Image modules
 rm -rf "$WORK/modroot"
