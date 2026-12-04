@@ -32,7 +32,7 @@ wiping the phone.
 | USB-C | ✅ | Device and host modes, 5 Gbps USB 3 |
 | HDMI over USB-C | ✅ | With a USB-C to HDMI adapter. Two USB-C docks gave USB 3 but no display |
 | Desktop mode | 🟡 | Plugging in a display offers to open full GNOME on it, with the phone screen as a keyboard and trackpad that vibrate under your fingers. Docks and MST hubs don't work yet |
-| Charging | ✅ | USB-C PD, about 25 W, to stock's limits: stops at 100% and reports the battery full until unplugged. Plugging in wakes the phone, and it stays awake while charging so the temperature limits keep running |
+| Charging | ✅ | USB-C PD, about 25 W, to stock's limits: stops at 100% and reports the battery full until unplugged. Plugging in wakes the phone, and it stays awake while charging so the temperature limits keep running. This fork defaults to an **80% stop** (see Fork additions) |
 | Wireless charging | 🟡 | Slow: about 2 W, tested only on a phone's reverse charging. Works the same as USB otherwise; USB takes over if both are attached |
 | Charging status | ✅ | The screen lights up with a buzz when charging starts, and the lock screen shows the type and speed. fastfetch shows USB or Wireless Connected |
 | Speakers and mics | ✅ | A limiter and high-pass filter guard the speakers; it's not stock's full speaker protection |
@@ -62,6 +62,20 @@ wiping the phone.
 
 More detail is in [docs/STATUS.md](docs/STATUS.md).
 
+## Fork additions
+
+This fork ([`zauceee/oneplus9-arch`](https://github.com/zauceee/oneplus9-arch)) carries the
+OnePlus 9 charging work:
+
+- **80% charge limit** on the Linux side, in `qcom_battmgr`:
+  `/sys/module/qcom_battmgr/parameters/charge_limit_soc` (default `80`, `0` disables).
+  It stops charging while the charger stays connected and resumes 2% below the limit.
+- The AP-side OnePlus charging policy now runs, negotiating **9 V / 2 A input** and
+  **3 A battery current**; the 80% limit applies on top of that.
+- **OTG 5 V is not working on Linux yet.** The port switches to host/source correctly,
+  but the MP2650 boost charger needs a mainline driver. See
+  [docs/op9-linux-charging.md](docs/op9-linux-charging.md).
+
 ## What's here
 
 | Folder | Contents |
@@ -73,7 +87,7 @@ More detail is in [docs/STATUS.md](docs/STATUS.md).
 | [`firefox/`](firefox) | The FFmpeg patch and shim that give Firefox hardware video decoding, and its settings |
 | [`scripts/`](scripts) | Packing a boot image from a release and your phone's `vendor_boot.img`, and USB internet sharing |
 | [`tools/`](tools) | Source for helper tools |
-| [`docs/`](docs) | [Install guide](docs/INSTALL.md), [status](docs/STATUS.md) and [hardware notes](docs/HARDWARE.md) |
+| [`docs/`](docs) | [Install guide](docs/INSTALL.md), [status](docs/STATUS.md), [hardware notes](docs/HARDWARE.md) and [charging/OTG notes](docs/op9-linux-charging.md) |
 
 **Firmware isn't included.** It's proprietary, so you copy it from your own phone, and so is the
 stock device tree blob the bootloader insists on, which the boot image script takes from your
@@ -103,6 +117,8 @@ Much of this port was developed with Claude Code (Anthropic), and those commits 
 
 This builds on other people's work, and their authorship is kept in the patches:
 
+- **LuCiLuna** and the [oneplus9pro-arch repository](https://github.com/LuCiLuna/oneplus9pro-arch),
+  the original project this fork is based on
 - **Nia Espera** and **Caleb Connolly**, and the
   [sm8350-mainline](https://gitlab.com/sm8350-mainline) project, for the original port
 - **David Heidelberg** for the CAMSS C-PHY series
