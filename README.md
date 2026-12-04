@@ -6,7 +6,7 @@
 Native Arch Linux ARM on the OnePlus 9 (`lemonade`, Snapdragon 888 / SM8350) with a
 mainline Linux 7.3 kernel, the Phosh phone interface and no Android underneath.
 
-This runs on one real phone. It isn't a polished distribution yet: releases carry a kernel that
+This runs on a real phone. It isn't a polished distribution yet: releases carry a kernel that
 runs on every phone, but there's no installer or prebuilt root filesystem, and installing means
 wiping the phone.
 
