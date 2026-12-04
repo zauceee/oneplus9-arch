@@ -75,6 +75,11 @@ OnePlus 9 charging work:
 - **OTG 5 V is not working on Linux yet.** The port switches to host/source correctly,
   but the MP2650 boost charger needs a mainline driver. See
   [docs/op9-linux-charging.md](docs/op9-linux-charging.md).
+- **Display / 90 Hz:** the stable external modes are 1080p90 6-bit RGB (1-lane
+  HBR2) and 1080p60 8-bit RGB. A 2-lane link does train and briefly selects
+  8-bit at 90 Hz, but a USB-C HPD/alt-mode flap drops it back to 1 lane. The
+  YUV 4:2:2 WIP is preserved on `op9-yuv422-wip`; the dock's DP→HDMI converter
+  rejects 4:2:2. See [docs/op9-display.md](docs/op9-display.md).
 
 ## What's here
 
@@ -87,7 +92,7 @@ OnePlus 9 charging work:
 | [`firefox/`](firefox) | The FFmpeg patch and shim that give Firefox hardware video decoding, and its settings |
 | [`scripts/`](scripts) | Packing a boot image from a release and your phone's `vendor_boot.img`, and USB internet sharing |
 | [`tools/`](tools) | Source for helper tools |
-| [`docs/`](docs) | [Install guide](docs/INSTALL.md), [status](docs/STATUS.md), [hardware notes](docs/HARDWARE.md) and [charging/OTG notes](docs/op9-linux-charging.md) |
+| [`docs/`](docs) | [Install guide](docs/INSTALL.md), [status](docs/STATUS.md), [hardware notes](docs/HARDWARE.md), [charging/OTG notes](docs/op9-linux-charging.md) and [display notes](docs/op9-display.md) |
 
 **Firmware isn't included.** It's proprietary, so you copy it from your own phone, and so is the
 stock device tree blob the bootloader insists on, which the boot image script takes from your
