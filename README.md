@@ -76,9 +76,11 @@ OnePlus 9 charging work:
   but the MP2650 boost charger needs a mainline driver. See
   [docs/op9-linux-charging.md](docs/op9-linux-charging.md).
 - **Display / 90 Hz:** the stable external modes are 1080p90 6-bit RGB (1-lane
-  HBR2) and 1080p60 8-bit RGB. A 2-lane link does train and briefly selects
-  8-bit at 90 Hz, but a USB-C HPD/alt-mode flap drops it back to 1 lane. The
-  YUV 4:2:2 WIP is preserved on `op9-yuv422-wip`; the dock's DP→HDMI converter
+  HBR2) and 1080p60 8-bit RGB. A 2-lane link trains and selects 8-bit at
+  90 Hz, but the second lane drops after 6–19 s with no alt-mode event — a PHY
+  signal-integrity limit, not just the HPD flap. A 500 ms alt-mode debounce
+  (`op9-altmode-debounce`) fixes the mux transient but not the lane. The YUV
+  4:2:2 WIP is preserved on `op9-yuv422-wip`; the dock's DP→HDMI converter
   rejects 4:2:2. See [docs/op9-display.md](docs/op9-display.md).
 
 ## What's here

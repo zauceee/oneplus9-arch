@@ -9,6 +9,8 @@ Kernel: 7.3.0-op9+ (sm8250-mainline fork)
   commit `a5905d51d`; the installed `msm.ko` matches this code.
 - `op9-yuv422-wip` — preserved YUV 4:2:2 work (`8e23a7a98`) for a future
   native-DP test.
+- `op9-altmode-debounce` — preserved 500 ms alt-mode teardown debounce
+  (`ce1734013`); fixes the mux power-cycle transient but not the lane loss.
 
 ## Current stable modes
 
@@ -19,9 +21,9 @@ Kernel: 7.3.0-op9+ (sm8250-mainline fork)
 
 The 90 Hz mode is the merged AOC EDID at 214.16 MHz (CVT-RB).
 
-## 2-lane 8-bit — works, but the HPD flap kills it
+## 2-lane 8-bit — the second lane is marginal
 
-The dock advertises `max_lanes=4`, and the phone trained **2 lanes** in the
+The dock advertises `max_lanes=4`, and the phone does train **2 lanes** in the
 working orientation:
 
 ```
@@ -33,19 +35,32 @@ pixel_rate=107080 (90 Hz, wide bus)
 ```
 
 2-lane HBR2 is ~8.64 Gbps, so 1080p90 8-bit RGB (5.14 Gbps) fits easily.
-About 7 s later an **HPD unplug/replug** occurred; the re-probe reported
-`lane_count=1`, and the link fell back to bpp=18 / 6-bit. That USB-C
-HPD/alt-mode flap is the blocker, not bandwidth.
+But the link is not stable: in repeated tests it held 2 lanes for 6–19 s and
+then dropped to 1 lane with **no alt-mode or HPD event**. `dp_debug` briefly
+still reported `bpp=24` on one lane before falling back to `bpp=18` / 6-bit.
+That is a PHY/signal-integrity limit on the second lane, not the earlier
+HPD/alt-mode flap.
 
-Next steps for this path:
+## Alt-mode teardown debounce — preserved, not deployed
 
-1. Stabilise/avoid the alt-mode flap (project notes candidates: remove
-   `orientation-switch`, drop `pd_ignore_unused`, guard
-   `qmp_combo_typec_mux_set`), then the stock RGB module should keep
-   2 lanes and select 24 bpp automatically.
-2. Try a direct USB-C→DisplayPort cable to the monitor's DP input.
-   The dock uses 2 DP lanes + USB3 (Pin D); a direct cable may expose
-   more lanes and removes the dock's DP→HDMI converter.
+The first blocker was a short USB↔DP / HPD-low transient from the dock that
+power-cycled the QMP combo PHY and tore down the 2-lane link. A 500 ms
+teardown debounce in `pmic_glink_altmode.c` (hold a USB-only/HPD-low
+transition for 500 ms, PAN ACK immediate) removed the mux power-cycle and
+extended the 2-lane hold from ~4 s to ~19 s.
+
+It did not fix the lane loss, and the replug path can still WARN in
+`qmp_combo_typec_mux_set` (`DP PHY is still in use, delaying switch`). The
+patch is preserved on branch `op9-altmode-debounce` (`ce1734013`); the
+default tree and the installed module are the original driver.
+
+## Next steps for 8-bit at 90 Hz
+
+1. A direct USB-C→DisplayPort cable to the monitor's DP input. The dock uses
+   2 DP lanes + USB3 (Pin D); a direct cable may expose more lanes and removes
+   the dock's DP→HDMI converter.
+2. 8-bit at 60 Hz is stable today on 1 lane; use that when colour depth
+   matters more than refresh rate.
 
 ## YUV 4:2:2 — verified on the phone, rejected by the dock
 
