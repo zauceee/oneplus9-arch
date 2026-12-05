@@ -112,6 +112,9 @@ build the kernel yourself rather than taking it from a [release](https://github.
 Reports from other models are especially useful. If you try this, please open an issue with your
 model number, your firmware version and what happened, working or not.
 
+If you are using an AI coding agent, start with [AGENTS.md](AGENTS.md): it lists the safe workflow,
+build and recovery commands, the stable reference profile, and the known hardware limits.
+
 ## Patch quality
 
 Many patches are marked `WIP` or `HACK` because they get this phone working but aren't ready for
