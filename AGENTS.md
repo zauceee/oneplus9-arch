@@ -402,6 +402,21 @@ Linux USB OTG 5 V does **not** work yet.
   This needs a driver.
 - Android OTG works and has been verified physically.
 
+### Droidloom (optional Android runtime)
+
+- Droidloom's read-only Android images are **EROFS**. The kernel config must
+  keep `CONFIG_EROFS_FS=y` plus `EROFS_FS_XATTR`, `EROFS_FS_POSIX_ACL`,
+  `EROFS_FS_SECURITY` and the compression options (`EROFS_FS_ZIP`,
+  `EROFS_FS_ZIP_LZMA`, `EROFS_FS_ZIP_DEFLATE`, `EROFS_FS_ZIP_ZSTD`). Binder
+  and binderfs are already enabled in this fork.
+- Verify with `grep -w erofs /proc/filesystems` and
+  `zcat /proc/config.gz | grep EROFS` before debugging Droidloom.
+- Do not treat `erofs-utils`/`erofsfuse` as kernel EROFS. Installing them adds
+  `/usr/bin/mount.erofs`, so `mount -t erofs` may appear to work via FUSE, but
+  the Droidloom cell can hang in `D` state and still fail to execute
+  `/system/bin/cmd`. Use a kernel with EROFS built in; reboot clears stuck
+  FUSE/D-state leftovers and the Droidloom cell cgroup.
+
 ### Known platform traps
 
 - Do not unload `qcom_iris` after a decoder hang or `ath11k_pci` after a failed

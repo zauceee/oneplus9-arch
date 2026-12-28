@@ -82,6 +82,12 @@ OnePlus 9 charging work:
   (`op9-altmode-debounce`) fixes the mux transient but not the lane. The YUV
   4:2:2 WIP is preserved on `op9-yuv422-wip`; the dock's DP→HDMI converter
   rejects 4:2:2. See [docs/op9-display.md](docs/op9-display.md).
+- **Droidloom / EROFS:** the kernel config enables EROFS (`EROFS_FS` with
+  XATTR, POSIX ACL, security labels and LZMA/deflate/zstd decompression) so
+  Droidloom's read-only Android images mount through the kernel. Binder and
+  binderfs were already enabled. Userspace `erofs-utils`/`erofsfuse` is not a
+  substitute for kernel EROFS; without it Droidloom's `mount -t erofs` fails
+  or hangs in the FUSE helper.
 
 ## What's here
 
